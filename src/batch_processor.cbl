@@ -201,23 +201,25 @@
        2200-APPLY-TRANSACTION.
            PERFORM 2210-FIND-OR-CREATE-ACCOUNT
 
-           IF IS-CREDIT
-               ADD TR-AMOUNT TO
-                   WS-ACCT-BALANCE(WS-ACCT-INDEX)
-               ADD TR-AMOUNT TO WS-TOTAL-CREDITS
-               ADD 1 TO WS-ACCEPTED
-           ELSE
-               COMPUTE WS-NEW-BALANCE =
-                   WS-ACCT-BALANCE(WS-ACCT-INDEX) - TR-AMOUNT
-               IF WS-NEW-BALANCE < 0
-                   PERFORM 2310-REJECT-NEGATIVE
-               ELSE
-                   MOVE WS-NEW-BALANCE TO
+           EVALUATE TRUE
+               WHEN IS-CREDIT
+                   ADD TR-AMOUNT TO
                        WS-ACCT-BALANCE(WS-ACCT-INDEX)
-                   ADD TR-AMOUNT TO WS-TOTAL-DEBITS
+                   ADD TR-AMOUNT TO WS-TOTAL-CREDITS
                    ADD 1 TO WS-ACCEPTED
-               END-IF
-           END-IF.
+               WHEN IS-DEBIT
+                   COMPUTE WS-NEW-BALANCE =
+                       WS-ACCT-BALANCE(WS-ACCT-INDEX)
+                       - TR-AMOUNT
+                   IF WS-NEW-BALANCE < 0
+                       PERFORM 2310-REJECT-NEGATIVE
+                   ELSE
+                       MOVE WS-NEW-BALANCE TO
+                           WS-ACCT-BALANCE(WS-ACCT-INDEX)
+                       ADD TR-AMOUNT TO WS-TOTAL-DEBITS
+                       ADD 1 TO WS-ACCEPTED
+                   END-IF
+           END-EVALUATE.
 
       *================================================================
       * 2210 - FIND ACCOUNT OR CREATE IT
