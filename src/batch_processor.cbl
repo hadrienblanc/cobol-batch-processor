@@ -84,12 +84,16 @@
       *--- WORK FIELDS ---
        01  WS-ACCT-INDEX               PIC 9(5).
        01  WS-FOUND-FLAG               PIC 9 VALUE 0.
+           88  ACCOUNT-FOUND            VALUE 1.
+           88  ACCOUNT-NOT-FOUND        VALUE 0.
        01  WS-NEW-BALANCE              PIC S9(12) COMP-3.
        01  WS-SORT-I                   PIC 9(5).
        01  WS-SORT-J                   PIC 9(5).
        01  WS-SORT-TEMP-ID             PIC X(8).
        01  WS-SORT-TEMP-BAL            PIC S9(12) COMP-3.
        01  WS-FORMAT-VALID             PIC 9 VALUE 1.
+           88  FORMAT-OK                VALUE 1.
+           88  FORMAT-BAD               VALUE 0.
 
       *--- OUTPUT FORMAT FIELDS ---
            COPY "OUTPUT-FMTS.cpy".
@@ -165,7 +169,7 @@
                    NOT AT END
                        ADD 1 TO WS-TOTAL-TRANS
                        PERFORM 2100-VALIDATE-TRANSACTION
-                       IF WS-FORMAT-VALID = 1
+                       IF FORMAT-OK
                            PERFORM 2200-APPLY-TRANSACTION
                        ELSE
                            PERFORM 2300-REJECT-FORMAT
@@ -177,18 +181,18 @@
       * 2100 - VALIDATE TRANSACTION FORMAT
       *================================================================
        2100-VALIDATE-TRANSACTION.
-           MOVE 1 TO WS-FORMAT-VALID
+           SET FORMAT-OK TO TRUE
 
-           IF TR-TYPE NOT = "+" AND TR-TYPE NOT = "-"
-               MOVE 0 TO WS-FORMAT-VALID
+           IF NOT IS-CREDIT AND NOT IS-DEBIT
+               SET FORMAT-BAD TO TRUE
            END-IF
 
            IF TR-AMOUNT NOT NUMERIC
-               MOVE 0 TO WS-FORMAT-VALID
+               SET FORMAT-BAD TO TRUE
            END-IF
 
            IF TR-ID NOT NUMERIC
-               MOVE 0 TO WS-FORMAT-VALID
+               SET FORMAT-BAD TO TRUE
            END-IF.
 
       *================================================================
@@ -197,7 +201,7 @@
        2200-APPLY-TRANSACTION.
            PERFORM 2210-FIND-OR-CREATE-ACCOUNT
 
-           IF TR-TYPE = "+"
+           IF IS-CREDIT
                ADD TR-AMOUNT TO
                    WS-ACCT-BALANCE(WS-ACCT-INDEX)
                ADD TR-AMOUNT TO WS-TOTAL-CREDITS
@@ -219,18 +223,18 @@
       * 2210 - FIND ACCOUNT OR CREATE IT
       *================================================================
        2210-FIND-OR-CREATE-ACCOUNT.
-           MOVE 0 TO WS-FOUND-FLAG
+           SET ACCOUNT-NOT-FOUND TO TRUE
 
            PERFORM VARYING WS-ACCT-INDEX
                FROM 1 BY 1
                UNTIL WS-ACCT-INDEX > WS-ACCOUNT-COUNT
-                  OR WS-FOUND-FLAG = 1
+                  OR ACCOUNT-FOUND
                IF WS-ACCT-ID(WS-ACCT-INDEX) = TR-ACCOUNT
-                   MOVE 1 TO WS-FOUND-FLAG
+                   SET ACCOUNT-FOUND TO TRUE
                END-IF
            END-PERFORM
 
-           IF WS-FOUND-FLAG = 1
+           IF ACCOUNT-FOUND
                SUBTRACT 1 FROM WS-ACCT-INDEX
            ELSE
                IF WS-ACCOUNT-COUNT >= WS-MAX-ACCOUNTS
