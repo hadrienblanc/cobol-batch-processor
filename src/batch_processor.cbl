@@ -38,13 +38,7 @@
        FILE SECTION.
 
        FD  TRANS-FILE.
-       01  TRANS-RECORD.
-           05  TR-ID                   PIC 9(6).
-           05  TR-ACCOUNT              PIC X(8).
-           05  TR-TYPE                 PIC X(1).
-           05  TR-AMOUNT               PIC 9(8).
-           05  TR-DATE                 PIC 9(8).
-           05  TR-FILLER               PIC X(49).
+           COPY "TRANS-REC.cpy".
 
        FD  BALANCE-FILE.
        01  BAL-RECORD                  PIC X(80).
@@ -78,13 +72,7 @@
            88  END-OF-FILE             VALUE 1.
 
       *--- ACCOUNT TABLE (max 10000 accounts) ---
-       01  WS-MAX-ACCOUNTS             PIC 9(5) VALUE 10000.
-       01  WS-ACCOUNT-COUNT            PIC 9(5) VALUE 0.
-       01  WS-ACCOUNT-TABLE.
-           05  WS-ACCOUNT-ENTRY OCCURS 10000 TIMES.
-               10  WS-ACCT-ID          PIC X(8).
-               10  WS-ACCT-BALANCE     PIC S9(12) COMP-3
-                                       VALUE 0.
+           COPY "ACCT-TABLE.cpy".
 
       *--- ACCUMULATORS ---
        01  WS-TOTAL-TRANS              PIC 9(8) VALUE 0.
@@ -104,13 +92,7 @@
        01  WS-FORMAT-VALID             PIC 9 VALUE 1.
 
       *--- OUTPUT FORMAT FIELDS ---
-       01  WS-BAL-LINE.
-           05  WS-BL-ACCT-ID           PIC X(8).
-           05  WS-BL-BALANCE           PIC 9(12).
-
-       01  WS-REJ-LINE.
-           05  WS-RL-ORIG              PIC X(80).
-           05  WS-RL-CODE              PIC X(3).
+           COPY "OUTPUT-FMTS.cpy".
 
        01  WS-RPT-LINE                 PIC X(80).
 

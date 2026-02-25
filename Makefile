@@ -1,5 +1,6 @@
 COBC = cobc
 SRC = src/batch_processor.cbl
+COPYDIR = src/copybooks
 BIN = batch_processor
 OUTDIR = output
 
@@ -8,7 +9,7 @@ OUTDIR = output
 all: build run
 
 build:
-	$(COBC) -x -o $(BIN) $(SRC)
+	$(COBC) -x -I $(COPYDIR) -o $(BIN) $(SRC)
 
 run: build
 	@mkdir -p $(OUTDIR)
