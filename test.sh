@@ -1,5 +1,4 @@
 #!/bin/bash
-set -e
 
 PASS=0
 FAIL=0
@@ -38,6 +37,7 @@ assert_line_count() {
     assert_eq "$label" "$expected" "$actual"
 }
 
+LAST_RC=0
 run_test() {
     local test_name="$1" input_file="$2"
     echo ""
@@ -45,6 +45,7 @@ run_test() {
     cp "$input_file" data/transactions.dat
     rm -f output/*
     ./batch_processor
+    LAST_RC=$?
 }
 
 # Backup original data
@@ -71,6 +72,7 @@ assert_line_count "1 account in balances" output/balances.dat "1"
 assert_line_count "1 reject" output/rejects.dat "1"
 assert_file_contains "reject is NEG" output/rejects.dat "NEG"
 assert_file_contains "CPT00001 balance 500" output/balances.dat "CPT00001000000000500"
+assert_eq "return code 4 (some rejects)" "4" "$LAST_RC"
 
 # ============================================================
 # TEST 2: Multiple accounts, all accepted
@@ -88,6 +90,7 @@ assert_eq "rejected count" "0" "$(grep 'Rejected' output/batch_report.txt | grep
 assert_line_count "2 accounts in balances" output/balances.dat "2"
 assert_file_contains "ACCT0001 balance 3000" output/balances.dat "ACCT0001000000003000"
 assert_file_contains "ACCT0002 balance 2000" output/balances.dat "ACCT0002000000002000"
+assert_eq "return code 0 (all accepted)" "0" "$LAST_RC"
 
 # ============================================================
 # TEST 3: Debit on empty account -> reject
@@ -100,6 +103,7 @@ run_test "TEST 3: Debit on new account (balance 0) -> reject" /tmp/cobol_test3.d
 assert_eq "rejected count" "1" "$(grep 'Rejected' output/batch_report.txt | grep -o '[0-9]*$')"
 assert_eq "accepted count" "0" "$(grep 'Accepted' output/batch_report.txt | grep -o '[0-9]*$')"
 assert_file_contains "reject is NEG" output/rejects.dat "NEG"
+assert_eq "return code 8 (all rejected)" "8" "$LAST_RC"
 
 # ============================================================
 # TEST 4: Format error (bad operation type)

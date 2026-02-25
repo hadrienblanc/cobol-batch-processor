@@ -132,6 +132,7 @@
            PERFORM 4000-WRITE-BALANCES
            PERFORM 5000-WRITE-REPORT
            PERFORM 9000-CLEANUP
+           PERFORM 9100-SET-RETURN-CODE
            STOP RUN.
 
       *================================================================
@@ -390,3 +391,19 @@
            DISPLAY "Accepted:     " WS-ACCEPTED
            DISPLAY "Rejected:     " WS-REJECTED
            DISPLAY "See output/ for results.".
+
+      *================================================================
+      * 9100 - SET RETURN CODE FOR SHELL
+      * RC=0: all accepted, RC=4: some rejected, RC=8: all rejected
+      *================================================================
+       9100-SET-RETURN-CODE.
+           EVALUATE TRUE
+               WHEN WS-REJECTED = 0
+                   MOVE 0 TO RETURN-CODE
+               WHEN WS-ACCEPTED = 0
+                   MOVE 8 TO RETURN-CODE
+               WHEN OTHER
+                   MOVE 4 TO RETURN-CODE
+           END-EVALUATE
+
+           DISPLAY "RETURN-CODE: " RETURN-CODE.
